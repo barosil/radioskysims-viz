@@ -20,7 +20,8 @@ Last modified: 2026-08-30
 from __future__ import annotations
 
 import math
-from typing import Any, Iterable
+from collections.abc import Iterable
+from typing import Any
 
 import holoviews as hv
 import numpy as np
@@ -178,7 +179,12 @@ def _fwhm_vs_frequency(antenna: Any, beam: Any) -> dict[float, float]:
     """
     from radioskysims_beam.domain.beam import BeamProperties
 
-    ds_props = BeamProperties.compute_properties(beam.dataset)
+    props_getter = getattr(beam, "properties", None)
+    ds_props = (
+        props_getter()
+        if callable(props_getter)
+        else BeamProperties.compute_properties(beam.dataset)
+    )
     fwhm = _materialize(ds_props["fwhm"].values)  # shape (n_pol, n_freq)
     freqs_mhz = _ds_frequencies_mhz(beam)  # mesma ordem do dataset de props
     pols = [str(p) for p in _materialize(ds_props["polarization"].values)]
@@ -196,7 +202,12 @@ def _omega_vs_frequency(antenna: Any, beam: Any) -> dict[float, float]:
     """
     from radioskysims_beam.domain.beam import BeamProperties
 
-    ds_props = BeamProperties.compute_properties(beam.dataset)
+    props_getter = getattr(beam, "properties", None)
+    ds_props = (
+        props_getter()
+        if callable(props_getter)
+        else BeamProperties.compute_properties(beam.dataset)
+    )
     omega = _materialize(ds_props["omega"].values)  # shape (n_pol, n_freq)
     freqs_mhz = _ds_frequencies_mhz(beam)
     pols = [str(p) for p in _materialize(ds_props["polarization"].values)]
